@@ -1,2 +1,3 @@
 # GeneralBooleanFunctions
-A General use boolan function header unit with use examples
+A General use boolean function header unit with use examples.
+
