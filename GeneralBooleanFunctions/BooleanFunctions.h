@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <memory>
 #include <vector>
 #include <stdexcept>
@@ -10,11 +11,11 @@ public:
     enum class Type
     {
         NONE,
-        STATE,
+        VAR,
         FUNC,
 
-        STATE_STATE,
-        STATE_FUNC,
+        VAR_VAR,
+        VAR_FUNC,
         FUNC_FUNC,
 
         TAUT,
@@ -32,50 +33,51 @@ public:
     using variable_repr_T = int;
 
     Boolean_Function(bool binary) { if (binary) type = Type::TAUT; else type = Type::CONT; };
-    Boolean_Function(Operation operation, variable_repr_T term) : type(Type::STATE), operation(operation), state1(term)
+    Boolean_Function(Operation operation, variable_repr_T term) : type(Type::VAR), operation(operation), var1(term)
     {
         if (operation != Operation::NOT)
             throw std::runtime_error("Boolean function with single term must have operation::NOT");
     }
-    Boolean_Function(Operation operation, std::shared_ptr < Boolean_Function > term) : type(Type::FUNC), operation(operation), func1(term)
+    Boolean_Function(Operation operation, Boolean_Function* term) : type(Type::FUNC), operation(operation), func1(std::make_shared <Boolean_Function>(term))
     {
         if (operation != Operation::NOT)
             throw std::runtime_error("Boolean function with single term must have operation::NOT");
     }
-    Boolean_Function(variable_repr_T term1, Operation operation, variable_repr_T term2) : type(Type::STATE_STATE), operation(operation), state1(term1), state2(term2) {}
-    Boolean_Function(variable_repr_T term1, Operation operation, std::shared_ptr < Boolean_Function > term2) : type(Type::STATE_FUNC), operation(operation), state1(term1), func2(term2) {}
-    Boolean_Function(std::shared_ptr < Boolean_Function > term2, Operation operation, variable_repr_T term1) : type(Type::STATE_FUNC), operation(operation), state1(term1), func2(term2) {}
-    Boolean_Function(std::shared_ptr < Boolean_Function > term1, Operation operation, std::shared_ptr < Boolean_Function > term2) : type(Type::FUNC_FUNC), operation(operation), func1(term1), func2(term2) {}
+    Boolean_Function(variable_repr_T term1, Operation operation, variable_repr_T term2) : type(Type::VAR_VAR), operation(operation), var1(term1), var2(term2) {}
+    Boolean_Function(variable_repr_T term1, Operation operation, Boolean_Function* term2) : type(Type::VAR_FUNC), operation(operation), var1(term1), func1(std::make_shared <Boolean_Function>(term2)) {}
+    Boolean_Function(Boolean_Function* term1, Operation operation, variable_repr_T term2) : type(Type::VAR_FUNC), operation(operation), var1(term2), func1(std::make_shared <Boolean_Function>(term1)) {}
+    Boolean_Function(Boolean_Function* term1, Operation operation, Boolean_Function* term2) : type(Type::FUNC_FUNC), operation(operation), func1(std::make_shared <Boolean_Function>(term1)), func2(std::make_shared <Boolean_Function>(term2)) {}
 
-    bool eval(bool (*eval_state)(variable_repr_T state))
+    bool eval(std::function<bool(variable_repr_T)> eval_variable)
     {
+
         switch (type)
         {
         case Type::TAUT:
             return true;
         case Type::CONT:
             return false;
-        case Type::STATE:
-            return !eval_state(state1);
+        case Type::VAR:
+            return !eval_variable(var1);
         case Type::FUNC:
-            return !func1->eval(eval_state);
-        case Type::STATE_STATE:
+            return !func1->eval(eval_variable);
+        case Type::VAR_VAR:
             switch (operation)
             {
             case Operation::AND:
-                return eval_state(state1) && eval_state(state2);
+                return eval_variable(var1) && eval_variable(var2);
             case Operation::OR:
-                return eval_state(state1) || eval_state(state2);
+                return eval_variable(var1) || eval_variable(var2);
             default:
                 throw std::runtime_error("Bad Operation Type");
             }
-        case Type::STATE_FUNC:
+        case Type::VAR_FUNC:
             switch (operation)
             {
             case Operation::AND:
-                return eval_state(state1) && func1->eval(eval_state);
+                return eval_variable(var1) && func1->eval(eval_variable);
             case Operation::OR:
-                return eval_state(state1) || func1->eval(eval_state);
+                return eval_variable(var1) || func1->eval(eval_variable);
             default:
                 throw std::runtime_error("Bad Operation Type");
             }
@@ -83,9 +85,9 @@ public:
             switch (operation)
             {
             case Operation::AND:
-                return  func2->eval(eval_state) && func1->eval(eval_state);
+                return  func2->eval(eval_variable) && func1->eval(eval_variable);
             case Operation::OR:
-                return  func2->eval(eval_state) || func1->eval(eval_state);
+                return  func2->eval(eval_variable) || func1->eval(eval_variable);
             default:
                 throw std::runtime_error("Bad Operation Type");
             }    
@@ -98,8 +100,8 @@ private:
     Type type{ Type::NONE };
     Operation operation{ Operation::NONE };
 
-    [[maybe_unused]] variable_repr_T state1{};
-    [[maybe_unused]] variable_repr_T state2{};
+    [[maybe_unused]] variable_repr_T var1{};
+    [[maybe_unused]] variable_repr_T var2{};
 
     [[maybe_unused]] std::shared_ptr < Boolean_Function > func1{ NULL };
     [[maybe_unused]] std::shared_ptr < Boolean_Function > func2{ NULL };
