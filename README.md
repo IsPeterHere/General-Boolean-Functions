@@ -1,6 +1,6 @@
 # General Boolean Functions
 
-A general-use boolean function header unit with an example.
+A general-use boolean function header unit with example.
 
 ## What Does the Header Provide?
 
