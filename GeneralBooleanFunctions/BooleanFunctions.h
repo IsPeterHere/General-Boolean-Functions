@@ -38,15 +38,15 @@ public:
         if (operation != Operation::NOT)
             throw std::runtime_error("Boolean function with single term must have operation::NOT");
     }
-    Boolean_Function(Operation operation, Boolean_Function* term) : type(Type::FUNC), operation(operation), func1(std::make_shared <Boolean_Function>(*term))
+    Boolean_Function(Operation operation, std::shared_ptr<Boolean_Function> term) : type(Type::FUNC), operation(operation), func1(term)
     {
         if (operation != Operation::NOT)
             throw std::runtime_error("Boolean function with single term must have operation::NOT");
     }
     Boolean_Function(variable_repr_T term1, Operation operation, variable_repr_T term2) : type(Type::VAR_VAR), operation(operation), var1(term1), var2(term2) {}
-    Boolean_Function(variable_repr_T term1, Operation operation, Boolean_Function* term2) : type(Type::VAR_FUNC), operation(operation), var1(term1), func1(std::make_shared <Boolean_Function>(*term2)) {}
-    Boolean_Function(Boolean_Function* term1, Operation operation, variable_repr_T term2) : type(Type::VAR_FUNC), operation(operation), var1(term2), func1(std::make_shared <Boolean_Function>(*term1)) {}
-    Boolean_Function(Boolean_Function* term1, Operation operation, Boolean_Function* term2) : type(Type::FUNC_FUNC), operation(operation), func1(std::make_shared <Boolean_Function>(*term1)), func2(std::make_shared <Boolean_Function>(*term2)) {}
+    Boolean_Function(variable_repr_T term1, Operation operation, std::shared_ptr<Boolean_Function> term2) : type(Type::VAR_FUNC), operation(operation), var1(term1), func1(term2) {}
+    Boolean_Function(std::shared_ptr<Boolean_Function> term1, Operation operation, variable_repr_T term2) : type(Type::VAR_FUNC), operation(operation), var1(term2), func1(term1) {}
+    Boolean_Function(std::shared_ptr<Boolean_Function> term1, Operation operation, std::shared_ptr<Boolean_Function> term2) : type(Type::FUNC_FUNC), operation(operation), func1(term1), func2(term2) {}
 
     bool eval(std::function<bool(variable_repr_T)> eval_variable)
     {

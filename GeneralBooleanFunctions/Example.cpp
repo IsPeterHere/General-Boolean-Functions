@@ -1,10 +1,10 @@
 #include"BooleanFunctions.h"
 #include<iostream>
 
-#define f(t1,o,t2) new Boolean_Function(t1,o,t2)
-#define NOT(t) new Boolean_Function>(Boolean_Function::Operation::NOT,t)
-#define TRUE new Boolean_Function(true)
-#define FALSE new Boolean_Function(false)
+#define f(t1,o,t2) std::make_shared<Boolean_Function>(t1,o,t2)
+#define NOT(t) std::make_shared<Boolean_Function>(  Boolean_Function::Operation::NOT,t)
+#define TRUE std::make_shared<Boolean_Function>(true)
+#define FALSE std::make_shared<Boolean_Function>(false)
 
 #define AND Boolean_Function::Operation::AND
 #define OR Boolean_Function::Operation::OR
@@ -20,7 +20,7 @@ enum vars
 	e
 };
 
-void printTruthTable(Boolean_Function* func, int var_n)
+void printTruthTable(std::shared_ptr<Boolean_Function> func, int var_n)
 {
 	std::function<void(std::vector<bool>*,int)> line;
 	line = [&line, func](std::vector<bool>* vals,int at)
@@ -61,7 +61,7 @@ int main()
 {
 
 	auto function = f(f(a, AND, b), OR, c); // (a && b) || c
-	std::cout << function->eval(variable_assignments) << "\n" << "\n";
+	std::cout << function->eval(variable_assignments) << "\n" << "\n"; // evaluate at a function that defines a variable assignment
 
 	printTruthTable(function, 3);
 	return 0;
