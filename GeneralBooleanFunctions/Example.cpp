@@ -1,6 +1,8 @@
 #include"BooleanFunctions.h"
 #include<iostream>
 
+
+//A short hand to write formula
 #define f(t1,o,t2) std::make_shared<Boolean_Function>(t1,o,t2)
 #define NOT(t) std::make_shared<Boolean_Function>(  Boolean_Function::Operation::NOT,t)
 #define TRUE std::make_shared<Boolean_Function>(true)
@@ -51,18 +53,24 @@ void printTruthTable(std::shared_ptr<Boolean_Function> func, int var_n)
 	line(&vals,0);
 }
 
-bool variable_assignments(int var)
-{
-	std::vector<bool> assignments{ 0,1,0 };
-	return assignments[var];
-}
-
 int main()
 {
 
-	auto function = f(f(a, AND, b), OR, c); // (a && b) || c
-	std::cout << function->eval(variable_assignments) << "\n" << "\n"; // evaluate at a function that defines a variable assignment
+	auto function = f(f(a, OR, b), AND, c); // (a && b) || c
+
+	std::vector<bool> assignments{ 0,1,0 };
+	auto eval_func = [assignments](Boolean_Function::variable_repr_T var) {return static_cast<bool>(assignments.at(var)); }; // Function that can tell the boolean formula the variable assignments
+
+	std::cout << "evaluated:" << function->eval(eval_func) << "\n" << "\n"; // evaluate at a function with assignments
+
+	std::cout << "is function DNF?: " << ((function->isDNF()) ? "TRUE" : "FALSE");
+	std::cout << "\n";
+	std::cout << "is function CNF?: " << ((function->isCNF()) ? "TRUE" : "FALSE");
+	std::cout << "\n\n";
+
 
 	printTruthTable(function, 3);
+
+
 	return 0;
 }

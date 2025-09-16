@@ -10,6 +10,8 @@ The header does provide:
 
 2. AND, OR, and NOT operations (easily extendable to new logic operations).
 
+3. Methods to assert if the formula is in CNF/DNF form.
+
 The header does not provide: *Though the example shows possible methods for doing all of the following*
 
 1. A shorthand to define a formula.
