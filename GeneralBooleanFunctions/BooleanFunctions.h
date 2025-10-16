@@ -102,9 +102,9 @@ public:
         switch (type)
         {
         case Type::TAUT:
-            return true;
+            return false;
         case Type::CONT:
-            return true;
+            return false;
         case Type::VAR:
             return true;
         case Type::FUNC:
@@ -149,9 +149,9 @@ public:
         switch (type)
         {
         case Type::TAUT:
-            return true;
+            return false;
         case Type::CONT:
-            return true;
+            return false;
         case Type::VAR:
             return true;
         case Type::FUNC:
