@@ -3,16 +3,6 @@
 
 
 //A short hand to write formula
-#define f(t1,o,t2) std::make_shared<Boolean_Function>(t1,o,t2)
-#define NOT(t) std::make_shared<Boolean_Function>(  Boolean_Function::Operation::NOT,t)
-#define TRUE std::make_shared<Boolean_Function>(true)
-#define FALSE std::make_shared<Boolean_Function>(false)
-
-#define AND Boolean_Function::Operation::AND
-#define OR Boolean_Function::Operation::OR
-
-
-
 enum vars
 {
 	a,
@@ -22,12 +12,21 @@ enum vars
 	e
 };
 
-void printTruthTable(std::shared_ptr<Boolean_Function> func, int var_n)
+#define f(t1,o,t2) std::make_shared<Boolean_Function<vars>>(t1,o,t2)
+#define NOT(t) std::make_shared<Boolean_Function<vars>>(Boolean_Function<vars>::Operation::NOT,t)
+#define TRUE std::make_shared<Boolean_Function<vars>>(true)
+#define FALSE std::make_shared<Boolean_Function<vars>>(false)
+
+#define AND Boolean_Function<vars>::Operation::AND
+#define OR Boolean_Function<vars>::Operation::OR
+
+
+void printTruthTable(std::shared_ptr<Boolean_Function<vars>> func, int var_n)
 {
 	std::function<void(std::vector<bool>*,int)> line;
 	line = [&line, func](std::vector<bool>* vals,int at)
 		{
-			auto eval_func = [vals](Boolean_Function::variable_repr_T var) {return static_cast<bool>(vals->at(var)); };
+			auto eval_func = [vals](int var) {return static_cast<bool>(vals->at(var)); };
 
 			if (at == vals->size())
 			{
@@ -55,11 +54,10 @@ void printTruthTable(std::shared_ptr<Boolean_Function> func, int var_n)
 
 int main()
 {
+	auto function = f(f(a, OR, NOT(b)), AND, c); // (a && b) || c
 
-	auto function = f(f(a, OR, b), AND, c); // (a && b) || c
-
-	std::vector<bool> assignments{ 0,1,0 };
-	auto eval_func = [assignments](Boolean_Function::variable_repr_T var) {return static_cast<bool>(assignments.at(var)); }; // Function that can tell the boolean formula the variable assignments
+	std::vector<bool> assignments{ 0,1,1 };
+	auto eval_func = [assignments](vars var) {return static_cast<bool>(assignments.at(var)); }; // Function that can tell the boolean formula the variable assignments
 
 	std::cout << "evaluated:" << function->eval(eval_func) << "\n" << "\n"; // evaluate at a function with assignments
 

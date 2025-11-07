@@ -4,6 +4,7 @@
 #include <vector>
 #include <stdexcept>
 
+template<typename variable_repr_T>
 class Boolean_Function
 {
 public:
@@ -29,8 +30,6 @@ public:
         OR,
         NOT
     };
-
-    using variable_repr_T = int;
 
     Boolean_Function(bool binary) { if (binary) type = Type::TAUT; else type = Type::CONT;};
     Boolean_Function(Operation operation, variable_repr_T term) : type(Type::VAR), operation(operation), var1(term)
